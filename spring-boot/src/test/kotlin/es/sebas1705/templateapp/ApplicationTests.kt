@@ -2,25 +2,31 @@ package es.sebas1705.templateapp
 
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
-import kotlin.test.assertEquals
+import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.test.web.servlet.client.expectBody
 import kotlin.test.assertTrue
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ApplicationTests(@Autowired val rest: TestRestTemplate) {
+@AutoConfigureRestTestClient
+class ApplicationTests(@Autowired val rest: RestTestClient) {
 
     @Test
     fun `healthz responds ok`() {
-        val res = rest.getForEntity("/healthz", String::class.java)
-        assertEquals(200, res.statusCode.value())
-        assertTrue(res.body!!.contains("ok"))
+        assertTrue(get("/healthz").contains("ok"))
     }
 
     @Test
     fun `hello greets by name`() {
-        val res = rest.getForEntity("/api/hello/Kotlin", String::class.java)
-        assertEquals(200, res.statusCode.value())
-        assertTrue(res.body!!.contains("Hello, Kotlin!"))
+        assertTrue(get("/api/hello/Kotlin").contains("Hello, Kotlin!"))
     }
+
+    private fun get(path: String): String =
+        rest.get().uri(path)
+            .exchange()
+            .expectStatus().isOk
+            .expectBody<String>()
+            .returnResult()
+            .responseBody!!
 }
