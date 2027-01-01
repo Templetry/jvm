@@ -28,18 +28,18 @@ jobs:
           - { name: default, args: "" }
           - { name: minimal, args: "--preset minimal" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Templetry/.github/actions/setup-templetry@main
       - name: Render
         run: |
           templetry render --template ./spring-boot --out "$RUNNER_TEMP/out" \
             --set "project_name=Verify App" --set "base_package=com.verify.app" ${{ matrix.args }}
           chmod +x "$RUNNER_TEMP/out/gradlew"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build rendered output
         working-directory: ${{ runner.temp }}/out
         run: ./gradlew build --no-daemon --stacktrace
@@ -54,18 +54,18 @@ jobs:
           - { name: default, args: "" }
           - { name: minimal, args: "--preset minimal" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Templetry/.github/actions/setup-templetry@main
       - name: Render
         run: |
           templetry render --template ./ktor --out "$RUNNER_TEMP/out" \
             --set "project_name=Verify App" --set "base_package=com.verify.app" ${{ matrix.args }}
           chmod +x "$RUNNER_TEMP/out/gradlew"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build rendered output
         working-directory: ${{ runner.temp }}/out
         run: ./gradlew build --no-daemon --stacktrace
@@ -76,5 +76,5 @@ jobs:
     name: AGENTS.md matches the manifests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Templetry/.github/actions/check-agents@main
